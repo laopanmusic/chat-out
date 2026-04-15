@@ -1,0 +1,95 @@
+.chat-out-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483646;
+  width: min(280px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(10px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.chat-out-badge {
+  margin-bottom: 6px;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.chat-out-status {
+  margin: 0 0 10px;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.chat-out-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-out-button {
+  appearance: none;
+  flex: 1 1 0;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 8px 10px;
+  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.chat-out-button:hover {
+  background: #ecfeff;
+  border-color: rgba(13, 148, 136, 0.5);
+  transform: translateY(-1px);
+}
+
+.chat-out-button:active {
+  transform: translateY(0);
+}
+
+.chat-out-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.chat-out-button[data-variant="accent"] {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #f8fafc;
+}
+
+.chat-out-button[data-variant="accent"]:hover {
+  background: #115e59;
+  border-color: #115e59;
+}
+
+.chat-out-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 112px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  font: 500 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
+  z-index: 2147483647;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 140ms ease, transform 140ms ease;
+  pointer-events: none;
+}
+
+.chat-out-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
