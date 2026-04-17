@@ -5,6 +5,9 @@ const TOAST_ID = 'chat-out-toast';
 const STATUS_ID = 'chat-out-status';
 const PRIMARY_BUTTON_ID = 'chat-out-save-word';
 const SECONDARY_BUTTON_ID = 'chat-out-save-text';
+const TERTIARY_BUTTON_ID = 'chat-out-save-md';
+const TOGGLE_BUTTON_ID = 'chat-out-toggle';
+const PANEL_COLLAPSED_KEY = 'panelCollapsed';
 
 const CANDIDATE_SELECTOR = [
   'article',
@@ -60,25 +63,43 @@ const REMOVE_SELECTOR = [
   '.newsletter'
 ].join(', ');
 
-function init() {
+async function init() {
   if (window.top !== window.self) return;
   if (document.getElementById(PANEL_ID)) return;
 
-  createPanel();
+  const collapsed = await loadPanelCollapsedState();
+  createPanel(collapsed);
+  setPanelCollapsed(collapsed);
   updatePanelStatus();
   document.addEventListener('selectionchange', debounce(updatePanelStatus, 120));
 }
 
-function createPanel() {
+function createPanel(collapsed) {
   const panel = document.createElement('section');
   panel.id = PANEL_ID;
   panel.className = 'chat-out-panel';
   panel.setAttribute('aria-label', 'Chat Out');
 
+  const header = document.createElement('div');
+  header.className = 'chat-out-header';
+
   const badge = document.createElement('div');
   badge.className = 'chat-out-badge';
   badge.textContent = 'Chat Out';
-  panel.appendChild(badge);
+  header.appendChild(badge);
+
+  const toggle = document.createElement('button');
+  toggle.id = TOGGLE_BUTTON_ID;
+  toggle.type = 'button';
+  toggle.className = 'chat-out-toggle';
+  toggle.addEventListener('click', async event => {
+    event.preventDefault();
+    event.stopPropagation();
+    await togglePanelCollapsed();
+  });
+  header.appendChild(toggle);
+
+  panel.appendChild(header);
 
   const status = document.createElement('p');
   status.id = STATUS_ID;
@@ -89,7 +110,7 @@ function createPanel() {
   const actions = document.createElement('div');
   actions.className = 'chat-out-actions';
 
-  actions.appendChild(createButton(PRIMARY_BUTTON_ID, 'Save to Word', 'accent', async () => {
+  actions.appendChild(createButton(PRIMARY_BUTTON_ID, 'Save Word', 'accent', async () => {
     const payload = buildExportPayload();
     downloadWordDocument(payload);
     showToast(`Saved ${payload.sourceLabel} to Word.`);
@@ -101,8 +122,15 @@ function createPanel() {
     showToast(`Saved ${payload.sourceLabel} as text.`);
   }));
 
+  actions.appendChild(createButton(TERTIARY_BUTTON_ID, 'Save MD', 'default', async () => {
+    const payload = buildExportPayload();
+    downloadFile(`${payload.fileBase}.md`, payload.markdownText, 'text/markdown;charset=utf-8');
+    showToast(`Saved ${payload.sourceLabel} as Markdown.`);
+  }));
+
   panel.appendChild(actions);
   document.documentElement.appendChild(panel);
+  updateToggleButton(collapsed);
 }
 
 function createButton(id, label, variant, onClick) {
@@ -139,6 +167,9 @@ function createButton(id, label, variant, onClick) {
 }
 
 function updatePanelStatus() {
+  const panel = document.getElementById(PANEL_ID);
+  if (panel && panel.classList.contains('is-collapsed')) return;
+
   const status = document.getElementById(STATUS_ID);
   if (!status) return;
 
@@ -158,6 +189,52 @@ function updatePanelStatus() {
   status.textContent = 'No saveable text found yet';
 }
 
+async function togglePanelCollapsed() {
+  const panel = document.getElementById(PANEL_ID);
+  if (!panel) return;
+
+  const collapsed = !panel.classList.contains('is-collapsed');
+  setPanelCollapsed(collapsed);
+  await savePanelCollapsedState(collapsed);
+  if (!collapsed) updatePanelStatus();
+}
+
+function setPanelCollapsed(collapsed) {
+  const panel = document.getElementById(PANEL_ID);
+  if (!panel) return;
+
+  panel.classList.toggle('is-collapsed', collapsed);
+  updateToggleButton(collapsed);
+}
+
+function updateToggleButton(collapsed) {
+  const toggle = document.getElementById(TOGGLE_BUTTON_ID);
+  if (!toggle) return;
+
+  toggle.textContent = collapsed ? 'CO' : 'x';
+  toggle.setAttribute('aria-label', collapsed ? 'Expand Chat Out panel' : 'Collapse Chat Out panel');
+  toggle.title = collapsed ? 'Open Chat Out' : 'Collapse Chat Out';
+}
+
+async function loadPanelCollapsedState() {
+  try {
+    if (!chrome?.storage?.local) return false;
+    const result = await chrome.storage.local.get(PANEL_COLLAPSED_KEY);
+    return result[PANEL_COLLAPSED_KEY] === true;
+  } catch {
+    return false;
+  }
+}
+
+async function savePanelCollapsedState(collapsed) {
+  try {
+    if (!chrome?.storage?.local) return;
+    await chrome.storage.local.set({ [PANEL_COLLAPSED_KEY]: collapsed });
+  } catch {
+    // Ignore storage failures and keep the in-memory state.
+  }
+}
+
 function buildExportPayload() {
   const selectedText = getSelectedText();
   const sourceLabel = selectedText ? 'selected text' : 'page text';
@@ -169,10 +246,12 @@ function buildExportPayload() {
   }
 
   const plainText = buildPlainTextDocument(title, plainTextBody);
+  const markdownText = buildMarkdownDocument(title, plainTextBody);
 
   return {
     title,
     plainText,
+    markdownText,
     fileBase: slugify(title) || 'chat-out-export',
     sourceLabel
   };
@@ -418,6 +497,25 @@ function buildPlainTextDocument(title, body) {
   return `${title}\n\n${body}`.trim();
 }
 
+function buildMarkdownDocument(title, body) {
+  const escapedTitle = escapeMarkdownText(title);
+  const normalizedTitle = normalizeForComparison(title);
+  const normalizedBody = normalizeForComparison(body);
+
+  if (!normalizedBody.startsWith(normalizedTitle)) {
+    return `# ${escapedTitle}\n\n${body}`.trim();
+  }
+
+  const lines = body.split('\n');
+  const firstTextLineIndex = lines.findIndex(line => line.trim());
+  if (firstTextLineIndex === -1) {
+    return `# ${escapedTitle}`;
+  }
+
+  lines[firstTextLineIndex] = `# ${escapeMarkdownText(lines[firstTextLineIndex].trim())}`;
+  return lines.join('\n').trim();
+}
+
 function normalizeForComparison(text) {
   return (text || '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
@@ -466,6 +564,10 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function escapeMarkdownText(value) {
+  return String(value || '').replace(/([\\`*_{}[\]()#+.!-])/g, '\\$1');
 }
 
 function downloadFile(filename, content, mimeType) {

@@ -2,9 +2,9 @@
 
 ![Chat Out banner](./assets/chat-out-banner.svg)
 
-Save useful text from most web pages into cleaned Word documents or plain text files.
+Save useful text from most web pages into cleaned Word documents, Markdown files, or plain text files.
 
-Chat Out is a lightweight Chrome extension for people who read a lot online and want a fast way to keep the text that matters. Open a page, optionally select a passage, then save the cleaned result as a Word document or a plain text file.
+Chat Out is a lightweight Chrome extension for people who read a lot online and want a fast way to keep the text that matters. Open a page, optionally select a passage, then save the cleaned result as a Word document, a Markdown file, or a plain text file.
 
 ![Chat Out demo](./assets/chat-out-demo.gif)
 
@@ -15,6 +15,7 @@ Most pages are full of noise when you copy them directly: Markdown markers, deco
 ## What it does
 
 - Saves the main text from the current page into a cleaned `.doc` file
+- Saves the main text from the current page into a cleaned `.md` file
 - Saves the main text from the current page into a cleaned `.txt` file
 - Prioritizes your current text selection when you only want part of a page
 - Works on many text-heavy pages including ChatGPT, Gemini, Wikipedia, Google Search results, docs, and blogs
@@ -41,7 +42,7 @@ Load it into Chrome:
 1. Open a text-heavy page
 2. Select text first if you only want part of the page
 3. Use the floating Chat Out panel in the lower-right corner
-4. Click `Save to Word` or `Save Text`
+4. Click `Save Word`, `Save MD`, or `Save Text`
 
 ## Good fits
 

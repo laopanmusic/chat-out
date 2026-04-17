@@ -3,7 +3,7 @@
   right: 16px;
   bottom: 16px;
   z-index: 2147483646;
-  width: min(280px, calc(100vw - 24px));
+  width: min(336px, calc(100vw - 24px));
   padding: 12px;
   border: 1px solid rgba(15, 23, 42, 0.14);
   border-radius: 8px;
@@ -11,38 +11,108 @@
   box-shadow: 0 16px 32px rgba(15, 23, 42, 0.18);
   backdrop-filter: blur(10px);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: box-shadow 140ms ease, transform 140ms ease, width 140ms ease, padding 140ms ease, height 140ms ease, border-radius 140ms ease;
+}
+
+.chat-out-panel.is-collapsed {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 999px;
+  background: #0f766e;
+  border-color: #0f766e;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+}
+
+.chat-out-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .chat-out-badge {
-  margin-bottom: 6px;
   color: #0f172a;
   font-size: 12px;
   font-weight: 700;
 }
 
+.chat-out-toggle {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #475569;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-out-toggle:hover {
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.08);
+}
+
 .chat-out-status {
-  margin: 0 0 10px;
+  margin: 8px 0 10px;
   color: #334155;
   font-size: 12px;
   line-height: 1.4;
 }
 
 .chat-out-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+
+.chat-out-panel.is-collapsed .chat-out-status,
+.chat-out-panel.is-collapsed .chat-out-actions {
+  display: none;
+}
+
+.chat-out-panel.is-collapsed .chat-out-header {
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+
+.chat-out-panel.is-collapsed .chat-out-badge {
+  display: none;
+}
+
+.chat-out-panel.is-collapsed .chat-out-toggle {
+  width: 48px;
+  height: 48px;
+  color: #f8fafc;
+  background: #0f766e;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.chat-out-panel.is-collapsed .chat-out-toggle:hover {
+  background: #115e59;
+  color: #f8fafc;
 }
 
 .chat-out-button {
   appearance: none;
-  flex: 1 1 0;
   border: 1px solid rgba(15, 23, 42, 0.14);
   border-radius: 8px;
   background: #ffffff;
   color: #0f172a;
   padding: 8px 10px;
-  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 34px;
+  font: 600 12px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+  text-align: center;
 }
 
 .chat-out-button:hover {
