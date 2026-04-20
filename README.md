@@ -8,6 +8,14 @@ Chat Out is a lightweight Chrome extension for people who read a lot online and 
 
 ![Chat Out demo](./assets/chat-out-demo.gif)
 
+## Latest update
+
+- Added `Save MD` for cleaned Markdown export
+- Reworked the floating panel into a collapsible launcher button
+- Added persistent collapsed state so the launcher stays out of the way after refresh
+
+Full history: [CHANGELOG.md](./CHANGELOG.md)
+
 ## Why it exists
 
 Most pages are full of noise when you copy them directly: Markdown markers, decorative quotes, extra spacing, sidebars, buttons, and other clutter. Chat Out tries to keep the useful words and drop the rest.
@@ -64,6 +72,7 @@ chat-out/
 ├── assets/
 │   ├── chat-out-banner.svg
 │   └── chat-out-demo.gif
+├── CHANGELOG.md
 ├── extension/
 │   ├── content.css
 │   ├── content.js

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chat Out",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Save useful text from most web pages into cleaned Word or text files.",
   "permissions": ["storage"],
   "content_scripts": [
